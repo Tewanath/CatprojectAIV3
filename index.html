@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CatBot Learns: The Journey Home</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Use Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app-container">
+        <!-- Header -->
+        <header>
+            <h1>🐱 CatBot Learns: The Journey Home</h1>
+            <div class="controls">
+                <button id="btn-train" class="btn primary">Train</button>
+                <button id="btn-pause" class="btn warning">Pause</button>
+                <button id="btn-test" class="btn success">Test</button>
+                <button id="btn-reset" class="btn danger">Reset</button>
+                <button id="btn-compare" class="btn purple">Compare Mode</button>
+                <button id="btn-build" class="btn" style="background:#14b8a6; color:white;">🛠 Build Mode</button>
+                <button id="btn-diary" class="btn" style="background:#f472b6; color:white;">📔 Mochi's Diary</button>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Left Panel: Educational Info -->
+            <aside class="panel left-panel">
+                <h2>How Mochi Learns</h2>
+                <div class="info-card">
+                    <h3>🐱 Agent</h3>
+                    <p>Mochi is the AI making decisions.</p>
+                </div>
+                <div class="info-card">
+                    <h3>🌐 Environment</h3>
+                    <p>The maze where Mochi lives.</p>
+                </div>
+                <div class="info-card">
+                    <h3>🎁 Reward</h3>
+                    <p>Points Mochi gets for good or bad actions.</p>
+                </div>
+                
+                <div class="personality-control" style="margin-top:10px;">
+                    <label for="personality-select" style="font-weight:600;">Cat Personality:</label>
+                    <select id="personality-select" style="width:100%; padding:8px; margin-top:5px; border-radius:6px; background:rgba(0,0,0,0.3); color:white; border:1px solid var(--border-color);">
+                        <option value="curious">Curious Cat (ชอบสำรวจ)</option>
+                        <option value="lazy">Lazy Cat (ขี้เกียจเดิน)</option>
+                        <option value="greedy">Greedy Cat (จอมตะกละ)</option>
+                        <option value="speedrunner">Speedrunner Cat (รีบกลับบ้าน)</option>
+                    </select>
+                </div>
+                
+                <div class="curiosity-control">
+                    <label for="curiosity-slider">Curiosity (Exploration)</label>
+                    <input type="range" id="curiosity-slider" min="0" max="100" value="10">
+                    <p class="slider-hint">High curiosity makes Mochi try new things instead of using what it knows.</p>
+                </div>
+            </aside>
+
+            <!-- Center: Game World -->
+            <div class="game-area">
+                <div id="maze-container">
+                    <!-- The grid will be generated here -->
+                </div>
+                
+                <!-- Split Screen Comparison Container (Hidden by default) -->
+                <div id="comparison-container" class="hidden">
+                    <div class="split-view">
+                        <h3>Episode 1 (Untrained)</h3>
+                        <div id="maze-container-left"></div>
+                    </div>
+                    <div class="split-view">
+                        <h3>Current Episode (Trained)</h3>
+                        <div id="maze-container-right"></div>
+                    </div>
+                </div>
+
+                <div class="status-bar">
+                    <div class="stat">Episode: <span id="stat-episode">0</span></div>
+                    <div class="stat">Steps: <span id="stat-steps">0</span></div>
+                    <div class="stat">Total Reward: <span id="stat-reward">0</span></div>
+                </div>
+                
+                <div id="notification-area" class="hidden">
+                    <p id="notification-text"></p>
+                </div>
+                
+                <!-- Build Mode Palette -->
+                <div id="build-palette" class="hidden" style="margin-top:20px; background:rgba(0,0,0,0.4); padding:15px; border-radius:12px; display:flex; flex-direction:column; gap:10px; width:100%; border:1px solid var(--border-color);">
+                    <h3 style="color:#14b8a6; text-align:center;">🛠 Level Editor</h3>
+                    <p style="text-align:center; font-size:0.8rem; color:var(--text-muted);">Select a tool and click on the grid above to paint.</p>
+                    <div style="display:flex; justify-content:center; gap:5px; flex-wrap:wrap;">
+                        <button class="btn-tool active" data-type="0" style="padding:5px 10px; border-radius:5px; cursor:pointer;">⬜ Empty</button>
+                        <button class="btn-tool" data-type="1" style="padding:5px 10px; border-radius:5px; cursor:pointer;">🧱 Wall</button>
+                        <button class="btn-tool" data-type="2" style="padding:5px 10px; border-radius:5px; cursor:pointer;">🕳 Trap</button>
+                        <button class="btn-tool" data-type="3" style="padding:5px 10px; border-radius:5px; cursor:pointer;">🐟 Fish</button>
+                        <button class="btn-tool" data-type="4" style="padding:5px 10px; border-radius:5px; cursor:pointer;">🧋 Milk Tea</button>
+                        <button class="btn-tool" data-type="5" style="padding:5px 10px; border-radius:5px; cursor:pointer;">🏠 Home</button>
+                        <button class="btn-tool" data-type="6" style="padding:5px 10px; border-radius:5px; cursor:pointer;">🤖 Mochi Start</button>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; gap:10px; margin-top:10px; flex-wrap:wrap;">
+                        <div style="display:flex; gap:5px;">
+                            <input type="text" id="level-name" placeholder="Level Name" style="padding:5px; border-radius:5px; border:none;">
+                            <button id="btn-save-level" class="btn primary">Save</button>
+                            <select id="level-select" style="padding:5px; border-radius:5px; border:none; margin-left:10px;">
+                                <option value="">-- Load Level --</option>
+                            </select>
+                            <button id="btn-load-level" class="btn warning">Load</button>
+                        </div>
+                        <button id="btn-apply-level" class="btn success" style="width:150px;">✅ Apply Level</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Training Visualizations -->
+            <aside class="panel right-panel">
+                <h2>Training Progress</h2>
+                <div class="chart-container">
+                    <canvas id="rewardChart"></canvas>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <h4>Success Rate</h4>
+                        <div id="stat-success">0%</div>
+                    </div>
+                    <div class="stat-box">
+                        <h4>Best Path (Steps)</h4>
+                        <div id="stat-best">N/A</div>
+                    </div>
+                </div>
+                
+                <div class="advanced-toggle">
+                    <label>
+                        <input type="checkbox" id="advanced-mode-toggle"> Enable Advanced Mode
+                    </label>
+                </div>
+            </aside>
+        </div>
+        
+        <!-- Advanced Mode Overlay -->
+        <div id="advanced-overlay" class="hidden">
+            <h3>🧠 Inside Mochi's Brain (Q-Values)</h3>
+            <div id="q-table-visual"></div>
+        </div>
+
+        <!-- Diary Modal -->
+        <div id="diary-modal" class="hidden" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:1000; display:flex; justify-content:center; align-items:center;">
+            <div style="background:var(--bg-color); width:500px; max-height:80vh; border-radius:20px; border:2px solid #f472b6; padding:20px; display:flex; flex-direction:column; box-shadow: 0 10px 30px rgba(0,0,0,0.8);">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-color); padding-bottom:10px;">
+                    <h2 style="color:#f472b6;">📔 Mochi's Diary</h2>
+                    <button id="btn-close-diary" style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;">&times;</button>
+                </div>
+                <div id="diary-entries" style="flex:1; overflow-y:auto; margin-top:15px; display:flex; flex-direction:column; gap:10px;">
+                    <!-- Entries go here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="rl.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
